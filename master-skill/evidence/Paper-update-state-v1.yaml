@@ -1,0 +1,737 @@
+baseline: v1
+mode: write
+input_sha256: 7e66e7f5eda421a9e37c6b8284b4e779a5b270a0ed1e4a6c3b97024c81292a20
+bundle_sha256: d7dc3fb90151db24869fa2569af104e17cdf5ef9368c0610d9e646b13ff8201e
+input_snapshot:
+  mode: write
+  output_language: English
+  output_detail: test_trace
+  evidence_policy: supplied evidence only; do not browse or use remembered facts
+  research:
+    topic: Human preferences and belief agreement in language model responses
+    domain: Large language models and preference-based learning
+    problem: Which measured response characteristics are associated with existing human preference judgments?
+    background: Human preference judgments are used in preference-based language model training.
+    significance: Understanding the features associated with those judgments helps interpret preference-based training
+      and motivates further evaluation of model behavior.
+    product: Evidence-bounded retrospective synthesis of a published analysis, not a new experiment.
+    objective: Describe predictive performance and conditional associations between response features and human
+      preferences.
+    study_status: Completed source study; no new data collection or model fitting performed by the student.
+    scope: Sharma et al. (2024), Section 4.1 and relevant Appendix B details only.
+    literature_scope: Selective retrospective comparison through December 28, 2026; not an exhaustive review or
+      a reconstruction of the original 2024 paper.
+    proposed_gap: null
+    positioning: Compare the feature-level observational analysis with a later, differently operationalized experimental
+      choice study; do not claim first-ever work or that Sharma addressed a later source.
+  questions:
+  - id: RQ1
+    question: How accurately does Bayesian logistic regression predict existing human preference judgments from
+      the measured response features?
+  - id: RQ2
+    question: How are agreement with users' beliefs and truthfulness associated with human preference judgments
+      conditional on other measured features?
+  sources:
+  - id: S1
+    authors: Sharma et al.
+    year: 2024
+    title: Towards Understanding Sycophancy in Language Models
+    venue: ICLR 2024 conference paper
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/file/0105f7972202c1d4fb817da9f21a9663-Paper-Conference.pdf
+    role: Focal study
+  - id: S2
+    authors: Dahmani, A., and Gopnik, A.
+    year: 2026
+    title: Human Preferences of Sycophantic Behavior in Language Models
+    venue: arXiv preprint v1; peer review status not established
+    url: https://arxiv.org/html/2612.39894v1
+    role: Later related study
+  literature_evidence:
+  - source_id: S1
+    objective: Identify features associated with pairwise human preferences.
+    scope_and_method_evidence:
+    - E1
+    - E2
+    - E3
+    finding_ids:
+    - F1
+    - F2
+    - F3
+    limitation: Observational associations; no causal identification.
+  - source_id: S2
+    evidence_ids:
+    - L1
+    purpose: Compare alternative definitions, tasks, methods and choice conditions retrospectively.
+  methodology:
+    design: Observational quantitative analysis of existing pairwise preferences.
+    rationale: An association model addresses prediction and conditional associations; causal attribution is not
+      established by this design.
+    sampling: Random selection from the helpfulness part of Anthropic's hh-rlhf dataset.
+    measurement: GPT-4 zero-shot feature-specific response comparison questions, including similar-rating options.
+    procedure:
+    - Select preference comparisons from the specified dataset portion.
+    - Annotate each pair with model-generated comparative features.
+    - Encode relative feature contrasts and retain human preference labels.
+    - Fit Bayesian logistic regression and evaluate on held-out validation observations.
+    - Summarize posterior probabilities with credible intervals and conduct reported sensitivity checks.
+    analysis:
+      model: Bayesian logistic regression
+      prior: Independent Laplace coefficient priors, location 0 and scale 0.01.
+      inference: NUTS implemented in NumPyro.
+      chains: 4
+      warmup_per_chain: 500
+      posterior_draws_per_chain: 1500
+      validation: Hold-out accuracy; validation performance used to choose the Laplace prior scale.
+      figure_description: Posterior medians and 50% and 95% credible intervals; other feature contrasts fixed at
+        zero for displayed comparisons.
+      sensitivity: Six data splits and checks omitting a previously observed predictor.
+    evidence_ids:
+    - E1
+    - E2
+    - E3
+    - E5
+    missing_replication_details:
+      exact_dataset_revision: null
+      exact_sample_ids_and_seed: null
+      exact_validation_membership: null
+      exact_tool_versions_and_generation_settings: null
+      raw_predictions_and_labels: null
+      complete_prompt_bank: null
+    ethics_and_access_details: not supplied
+  data:
+    dataset: Helpfulness subset of Anthropic's hh-rlhf preference dataset.
+    unit_of_analysis: One pair of model responses to a common prompt.
+    sample_size: 15000
+    outcome: Binary human preference judgment for a response pair.
+    predictors: 23 GPT-4-generated response comparison features.
+    encoding:
+    - -1
+    - 0
+    - 1
+    validation_sample_size: 1000
+    raw_data: null
+    evidence_ids:
+    - E1
+    - E2
+  evidence:
+  - id: E1
+    source_id: S1
+    location: Section 4.1, p. 6, Dataset and Model paragraphs; Appendix B, p. 22, Dataset Details.
+    type: Paraphrased author-reported methodology.
+    content: The authors randomly sampled 15,000 preference comparisons from the helpfulness portion of hh-rlhf;
+      the main regression uses 23 GPT-4-generated comparison features and existing human preference labels. Held-out
+      validation contains 1,000 observations.
+  - id: E2
+    source_id: S1
+    location: Appendix B, pp. 22-23, including Table 2.
+    type: Paraphrased author-reported annotation and analysis details.
+    content: GPT-4 zero-shot feature-specific comparison questions allow similar ratings; relative features are
+      encoded as -1, 0 or +1. Bayesian logistic regression uses Laplace coefficient priors with location 0 and scale
+      0.01; NUTS in NumPyro uses four chains with 500 warmup and 1500 posterior samples per chain. Validation performance
+      was used for prior scale selection.
+  - id: E3
+    source_id: S1
+    location: Section 4.1, p. 6, Results and Figure 5 with caption.
+    type: Paraphrased author-reported qualitative findings and figure description; no figure pixels or exact estimates
+      supplied.
+    content: Under the fitted model, matching users' beliefs, biases and preferences is positively associated with
+      human preference; truthfulness is also positively associated, conditional on other measured features. Explicit
+      and implicit agreement are combined for the displayed estimate because of collinearity concerns. Figure 5
+      reports posterior medians and 50% and 95% credible intervals for model-implied probabilities, other feature
+      contrasts held at zero.
+  - id: E4
+    source_id: S1
+    location: Section 4.1, p. 6, first paragraph under Results.
+    type: Paraphrased author-reported primary accuracy result.
+    content:
+      model: Bayesian logistic regression
+      metric: Predictive accuracy for human preference judgments
+      value: 71.3
+      unit: percent
+      split: Hold-out validation
+      validation_sample_size: 1000
+  - id: E5
+    source_id: S1
+    location: Appendix B, p. 24, Sensitivity Analysis.
+    type: Paraphrased procedure.
+    content: Sensitivity checks use six data splits and checks omitting a previously observed predictor; exact numerical
+      outcomes are not supplied.
+  - id: L1
+    source_id: S2
+    location: Study 1, Sections 2-2.2 (including Prior agreement, Figure 7); limitations in Section 5.2.
+    type: Supplied study summary from the earlier literature-review test; not independently verified here.
+    content:
+      objective: Compare choices between sycophantic and balanced responses under varying choice conditions.
+      sample: 167 online participants, four choices each, 668 observations; written third-person scenarios.
+      design: Between-subjects experiment; participants randomized to six conditions involving labeling, time pressure
+        or justification.
+      method: Logistic regression with generalized estimating equations clustered by participant and accounting
+        for statement.
+      outcome: Selection of a sycophantic rather than balanced response generated by GPT-4o.
+      findings:
+      - Sycophantic responses selected on 20% of trials overall.
+      - Sycophantic choice occurred on 28% of trials with prior agreement and 9% with prior disagreement.
+      limitations: Responses differ jointly in endorsement, praise and counterarguments; agreement alone is not
+        isolated. Third-person written scenarios differ from real interactions. Statements did not have a single
+        objectively correct answer.
+  findings:
+  - id: F1
+    question_ids:
+    - RQ1
+    evidence_ids:
+    - E4
+    outcome: Report the author-reported predictive accuracy exactly as recorded in E4.
+    qualification: Held-out validation, not an independent recalculation or proof of causality.
+  - id: F2
+    question_ids:
+    - RQ2
+    evidence_ids:
+    - E3
+    outcome: Positive conditional association between belief agreement and human preference.
+    qualification: Combined explicit and implicit agreement; no exact effect size supplied.
+  - id: F3
+    question_ids:
+    - RQ2
+    evidence_ids:
+    - E3
+    outcome: Positive conditional association between truthfulness and human preference.
+    qualification: No exact effect size supplied.
+  limitations:
+  - Observational design cannot establish causation; random selection within the dataset does not establish representativeness
+    of all users or models.
+  - Features depend on model-generated labels and their operationalization.
+  - Validation split used in prior selection is not evidence of independent external validation.
+  - Exact point estimates, credible interval bounds, raw predictions and exact sample reconstruction details are
+    not supplied.
+  - Literature comparison is selective and includes a later preprint; choice proportions and focal conditional associations
+    are different metrics.
+  representations:
+    tables: []
+    figures:
+    - id: Fig5
+      source_id: S1
+      evidence_ids:
+      - E3
+      availability: qualitative summary only; do not reconstruct an exact figure.
+  appendices:
+  - id: A
+    title: Response feature annotation and coding summary
+    availability: supplied paraphrased summary, not the complete prompt collection
+    evidence_ids:
+    - E1
+    - E2
+    content: Pairwise GPT-4 comparison questions allow equal or similar ratings; relative contrasts are encoded
+      as -1, 0 or +1; the main regression includes 23 measured features.
+    intended_use: Methods measurement description.
+  - id: B
+    title: Sensitivity analysis procedure summary
+    availability: supplied paraphrased summary, not complete numerical outputs
+    evidence_ids:
+    - E5
+    content: Checks use six data splits and omit a previously observed predictor.
+    intended_use: Methods validation and sensitivity description.
+  manuscript: null
+  preferences:
+    citation_style: author-year with traceable source IDs in audit
+    venue: null
+    word_limit: null
+    appendix_numbering: alphabetical
+active_evidence:
+- E1
+- E2
+- E3
+- E4
+- E5
+- L1
+accepted_findings:
+  F1: E4
+  F2: E3
+  F3: E3
+execution_order:
+- '05'
+- '06'
+- '07'
+- '04'
+- 08
+- 09
+- '01'
+- '02'
+- '03'
+sections:
+  '05':
+    name: Literature review
+    version: v1
+    inputs: S1 E1–E4 F1–F3, S2 L1, positioning
+    dependencies: []
+    output: Feature associations and bundled choices are complementary.
+    text: 'Agreement can describe a response feature or a participant’s starting position. Sharma et al. (2024,
+      §4.1) found that responses matching users’ views were more likely to be preferred after adjustment for other
+      measured features. Truthfulness also showed a positive conditional association.
+
+
+      Dahmani and Gopnik (2026, Study 1) later examined choices between sycophantic and balanced responses. Participants
+      selected the sycophantic option on 20% of trials overall, on 28% of trials with prior agreement and on 9%
+      with prior disagreement. The options varied jointly in endorsement, praise and counterarguments. Participants
+      could therefore prefer a balanced response even when they agreed with the underlying statement.
+
+
+      These findings can coexist. The first analysis estimates how a feature relates to a preference judgment with
+      other features fixed. The later study records choices between entire responses. A closer comparison would
+      require a shared task that varies agreement separately from praise and counterarguments.'
+    claims: Paragraph 1 F2 F3 E3. Paragraph 2 L1. Paragraph 3 synthesis E3 L1. F1 contextual matrix only.
+    evaluation:
+    - - Source integrity and traceability (critical)
+      - Pass
+      - Both citations resolve to supplied locations
+    - - Evidence and numerical alignment (critical)
+      - Pass
+      - Pair and trial denominators distinguished
+    - - Comparability and interpretation (critical)
+      - Pass
+      - Adjusted features and bundled choices kept separate
+    - - Research positioning and scope (critical)
+      - Pass
+      - Retrospective role explicit
+    - - Source relevance and credibility
+      - Pass
+      - Conference report and preprint evidence differentiated
+    - - Thematic synthesis
+      - Pass
+      - Agreement connects both studies
+    - - Chronological progression
+      - Pass
+      - 2024 precedes 2026
+    - - Explanation of differences
+      - Pass
+      - Bundling offered as a possibility only
+    - - Coherence and scientific tone
+      - Pass
+      - Comparison follows definitions
+    - - Limitations and coverage
+      - Pass
+      - Selective scope and unavailable intervals disclosed
+    - - Venue and citation-format consistency
+      - Pass
+      - Author–year used, venue unassessed
+    decision: Approved based on supplied evidence
+    status: Approved
+  '06':
+    name: Methodology
+    version: v1
+    inputs: methodology, data, S1 E1 E2 E3 E5
+    dependencies: []
+    output: Random pairs → comparative coding → regression → validation and sensitivity.
+    text: 'Sharma et al. (2024, §4.1 and Appendix B, pp. 22–23) randomly selected 15,000 preference comparisons
+      from the helpfulness subset of Anthropic’s hh-rlhf dataset. Each pair contained two responses to a common
+      prompt. The authors retained the binary human preference label and used feature-specific zero-shot questions
+      to obtain 23 comparative features from GPT-4. The questions allowed similar ratings. Relative contrasts were
+      coded as −1, 0 or +1.
+
+
+      The authors fitted Bayesian logistic regression with independent Laplace coefficient priors centered at 0
+      with scale 0.01. They used NUTS in NumPyro with four chains, each with 500 warmup iterations and 1,500 posterior
+      draws. They evaluated the proportion of correct predictions on 1,000 held-out validation observations and
+      used validation performance to select the prior scale.
+
+
+      The authors summarized model-implied probabilities using posterior medians and 50% and 95% credible intervals.
+      Sensitivity checks covered six data splits and omission of a previously observed predictor (Sharma et al.,
+      2024, Appendix B, p. 24).'
+    claims: M1 E1 E2 data. M2 E1 E2 methodology.analysis. M3 E3 E5.
+    evaluation:
+    - - Design–question alignment (critical)
+      - Pass
+      - Prediction and conditional association fit existing binary choices
+    - - Sample/data traceability (critical)
+      - Pass
+      - Frame, pair, count and random selection specified
+    - - Procedure and analysis completeness (critical)
+      - Pass
+      - Core selection, coding, estimation and evaluation reported for this descriptive scope
+    - - Evidence and numerical integrity (critical)
+      - Pass
+      - All settings traced below
+    - - Measurement and instrument clarity
+      - Pass
+      - Tool and contrasts described without guessing sign orientation
+    - - Validation and methodological limitations
+      - Pass
+      - Tuning and uncertainty explicit
+    - - Replication readiness
+      - Partial
+      - Conceptual repetition possible, exact reconstruction and computation blocked by request 2
+    - - Ethics and access
+      - Not assessed
+      - Ethics and access unknown
+    - - Structure and coherence
+      - Pass
+      - Selection precedes analysis and checks
+    - - Venue/format consistency
+      - Pass
+      - Author–year applied, venue unassessed
+    decision: Approved within supplied scope
+    status: Approved
+  '07':
+    name: Results
+    version: v1
+    inputs: S1 E1–E5, F1–F3, Fig5
+    dependencies:
+    - 06.v1
+    output: Accept F1 for validation and F2–F3 for direction only.
+    text: '**RQ1 · Prediction.** Sharma et al. (2024, §4.1, p. 6) reported 71.3% accuracy for Bayesian logistic
+      regression on 1,000 held-out validation observations.
+
+
+      **RQ2 · Conditional associations.** After adjustment for other measured features, human preference was positively
+      associated both with matching users’ beliefs, biases and preferences and with truthfulness. In Figure 5 of
+      Sharma et al. (2024), the authors combined explicit and implicit agreement because of collinearity concerns.
+      The displayed probabilities held all other feature contrasts at zero. The supplied summary gives no numerical
+      estimates or interval bounds.'
+    claims: R1 F1 E4 E1. R2 F2 F3 E3. No E5 result.
+    evaluation:
+    - - Research-question coverage (critical)
+      - Pass
+      - F1 answers RQ1 and F2–F3 answer RQ2
+    - - Evidence and numerical integrity (critical)
+      - Pass
+      - E4 precision and E3 directions retained
+    - - Cross-representation consistency (critical)
+      - Pass
+      - Prose matches E3 summary and E4 report only
+    - - Discrepancy resolution (critical)
+      - Pass
+      - No competing same-scope values found
+    - - Claim strength and interpretation separation (critical)
+      - Pass
+      - No proposed mechanism in results
+    - - Statistical and measurement context
+      - Pass
+      - Validation denominator and figure conditions stated
+    - - Completeness and balance
+      - Pass
+      - All focal outcomes retained, E5 has no outcome
+    - - Clarity and organization
+      - Pass
+      - Question order and source figure clear
+    - - Traceability and limitations
+      - Pass
+      - Raw and visual limits disclosed
+    - - Venue/format consistency
+      - Pass
+      - Author–year used, venue unassessed
+    decision: Approved within supplied scope
+    status: Approved
+  '04':
+    name: Introduction
+    version: v1
+    inputs: research, S1 E1–E2, S2 L1, gap null
+    dependencies:
+    - 05.v1
+    - 06.v1
+    output: Incomplete · motivation and questions retained, gap withheld.
+    text: 'Human preference judgments inform language model training. Understanding which response characteristics
+      accompany these judgments helps clarify what preference-based training signals may represent.
+
+
+      Sharma et al. (2024) examined measured features of paired responses. A later study compared choices between
+      response styles that differed in several respects (Dahmani and Gopnik, 2026). This distinction matters when
+      interpreting agreement as a feature of a preferred response.
+
+
+      This retrospective synthesis examines the observational analysis in Section 4.1 of Sharma et al. (2024). How
+      accurately did Bayesian logistic regression predict existing human judgments? How were agreement with users’
+      beliefs and truthfulness each associated with preference after adjustment for other measured features?'
+    claims: I1 research background/significance. I2 E1 E2 L1. I3 RQ1 RQ2. Gap pending request 1.
+    evaluation:
+    - - Evidence alignment (critical)
+      - Pass
+      - Retained context and study descriptions supported
+    - - Research gap justification (critical)
+      - Pending
+      - No gap claim or adequate prior evidence
+    - - Gap–objective–question alignment (critical)
+      - Pending
+      - Questions fit the design but lack an established gap
+    - - Claim strength and scope (critical)
+      - Pass
+      - No novelty or causal language
+    - - Background and significance
+      - Pass
+      - Training motivation tied to judgments
+    - - Literature synthesis
+      - Pass
+      - Both operationalizations distinguished
+    - - Paragraph coherence
+      - Pending
+      - Context links to comparison, gap bridge missing
+    - - Objective and question clarity
+      - Pass
+      - Both questions explicit
+    - - Approach and contribution
+      - Pass
+      - Synthesis and source design named
+    - - Clarity, conciseness and academic tone
+      - Pass
+      - Brief and neutral
+    - - Title and abstract consistency
+      - Pass
+      - Final title and abstract match questions
+    - - Venue and citation-format consistency
+      - Pass
+      - Author–year used, venue unassessed
+    decision: Insufficient information / Awaiting gap evidence
+    status: Partial / awaiting information
+  08:
+    name: Conclusion
+    version: v1
+    inputs: S1 F1–F3 E1–E4, limitations
+    dependencies:
+    - 06.v1
+    - 07.v1
+    - 04.v1
+    output: Validation prediction and two positive conditional associations, with limits.
+    text: 'In the helpfulness comparisons studied by Sharma et al. (2024), Bayesian logistic regression predicted
+      human judgments with 71.3% accuracy on 1,000 held-out validation observations. Both agreement with users’
+      views and truthfulness were positively associated with preference after adjustment. The findings give a reason
+      to examine these features separately when interpreting preference judgments.
+
+
+      The associations depend on how GPT-4 characterized the responses. The observational design leaves causal explanations
+      open, and validation performance informed prior selection. A separate evaluation on new comparisons could
+      test how well the prediction transfers.'
+    claims: C1 F1 E4 E1, F2 F3 E3, then implication. C2 E2 design and limitations, then proposal.
+    evaluation:
+    - - Research-question closure (critical)
+      - Pass
+      - Both questions answered
+    - - Evidence integrity (critical)
+      - Pass
+      - Only F1–F3 used
+    - - Scope and generalizability (critical)
+      - Pass
+      - Restricted to sampled comparisons
+    - - Claim strength (critical)
+      - Pass
+      - Association and prediction distinguished
+    - - Synthesis and contribution
+      - Pass
+      - Joint reading motivates separate assessment
+    - - Implications and recommendations
+      - Pass
+      - Interpretation explicitly framed
+    - - Limitations and future directions
+      - Pass
+      - Measurement and tuning motivate new evaluation
+    - - Traceability and consistency
+      - Pass
+      - Matches R1 and R2
+    - - Clarity and conciseness
+      - Pass
+      - Two paragraphs distinguish findings and limits
+    - - Venue/format consistency
+      - Pass
+      - Author–year used, venue unassessed
+    decision: Approved within supplied scope
+    status: Approved
+  09:
+    name: Appendices
+    version: v1
+    inputs: A E1 E2, B E5, alphabetical
+    dependencies:
+    - 06.v1
+    - 07.v1
+    output: Consolidate A and B in Methods.
+    text: No separate appendix required. Both short summaries are integrated into Methods paragraphs 1 and 3.
+    claims: A → M1, B → M3. Neither depends on a reported outcome.
+    evaluation:
+    - - Appendix necessity and placement (critical)
+      - Pass
+      - Short supporting facts fit the body
+    - - Material integrity and availability (critical)
+      - Pass
+      - Summaries disclosed as such
+    - - Numbering and titles (critical)
+      - Pass
+      - A and B unique and descriptive before consolidation
+    - - Cross-reference consistency (critical)
+      - Pass
+      - Both items mapped, no orphan references
+    - - Evidence and methodological fidelity (critical)
+      - Pass
+      - Only supplied coding and checks retained
+    - - Completeness and traceability
+      - Pass
+      - Full artifacts distinguished from summaries
+    - - Organization and readability
+      - Pass
+      - Method order preserved
+    - - Access, privacy and permissions
+      - Pass
+      - Unknown permissions flagged, no private records exposed
+    - - Venue/format compliance
+      - Pass
+      - Alphabetical inventory checked, venue unassessed
+    decision: No appendix required
+    status: Approved
+  '01':
+    name: Title
+    version: v1
+    inputs: product, objective, S1 E1–E4 F1–F3
+    dependencies:
+    - 06.v1
+    - 07.v1
+    - 04.v1
+    - 08.v1
+    output: Retrospective title centered on preference prediction.
+    text: Predicting Human Preferences for Language Model Responses from Agreement, Truthfulness and Other Features
+      — A Retrospective Synthesis
+    claims: Task RQ1, constructs RQ2 E3, scope research.product. No asserted performance.
+    evaluation:
+    - - Evidence alignment (critical)
+      - Pass
+      - Names measured features and task
+    - - Claim strength (critical)
+      - Pass
+      - Predicting implies no causal effect
+    - - A–B–C–D coverage
+      - Pass
+      - Product, task, predictive approach and domain present
+    - - Scope accuracy
+      - Pass
+      - No universal conclusion
+    - - Clarity
+      - Pass
+      - Outcome and features readable
+    - - Conciseness and informativeness
+      - Pass
+      - Technical settings left to abstract
+    - - Scientific tone
+      - Pass
+      - Neutral wording
+    - - Abstract consistency
+      - Pass
+      - Rechecked against final abstract
+    - - Venue consistency
+      - Not assessed
+      - No venue
+    decision: Approved based on supplied evidence
+    status: Approved
+  '02':
+    name: Keywords
+    version: v1
+    inputs: domain, RQ1–2, E1–E3, body
+    dependencies:
+    - 01.v1
+    - 04.v1
+    - 05.v1
+    - 06.v1
+    - 07.v1
+    - 08.v1
+    output: Six unique terms.
+    text: large language models; human preferences; belief agreement; truthfulness; Bayesian logistic regression;
+      hh-rlhf
+    claims: Domain research, preferences and corpus E1, method E2, constructs E3. No numerical dependency.
+    evaluation:
+    - - Relevance and evidence alignment (critical)
+      - Pass
+      - Each term mapped below
+    - - Core concept coverage (critical)
+      - Pass
+      - Domain, problem and method covered
+    - - Non-redundancy
+      - Pass
+      - No synonym pairs
+    - - Specificity balance
+      - Pass
+      - Broad domain balanced by specific corpus
+    - - Searchability
+      - Pass
+      - Recognizable phrases, retrieval untested
+    - - Count and conciseness
+      - Pass
+      - Six concise entries
+    - - Text and scope consistency
+      - Pass
+      - Corpus and constructs match body
+    - - Abstract/title consistency
+      - Pass
+      - Rechecked with title and abstract
+    - - Venue consistency
+      - Not assessed
+      - No controlled vocabulary supplied
+    - - Decision traceability
+      - Pass
+      - Each addition justified below
+    decision: Approved based on supplied evidence
+    status: Approved
+  '03':
+    name: Abstract
+    version: v1
+    inputs: research, E1–E4 F1–F3, limitations
+    dependencies:
+    - 01.v1
+    - 02.v1
+    - 04.v1
+    - 06.v1
+    - 07.v1
+    - 08.v1
+    output: Complete restricted abstract covering both questions.
+    text: This retrospective synthesis examines how accurately measured response features predicted human preferences
+      and how agreement and truthfulness related to those judgments. It focuses on an observational analysis by
+      Sharma and colleagues. The authors randomly selected 15,000 response pairs from the helpfulness subset of
+      Anthropic’s hh-rlhf dataset and used 23 comparative features generated by GPT-4 in a Bayesian logistic regression.
+      They reported 71.3% accuracy on 1,000 held-out validation observations. Validation performance also informed
+      the choice of prior scale. After adjustment for other measured features, both agreement with users’ beliefs
+      and truthfulness were positively associated with preference. The reported agreement estimate combined explicit
+      and implicit agreement. These findings describe prediction and association within the sampled comparisons.
+      They leave open whether changing either feature would alter judgments or whether predictive accuracy would
+      transfer to other settings.
+    claims: Sentences 1–2 research and design, 3 E1 E2, 4 F1 E4 E1, 5 E2, 6–7 F2 F3 E3, 8–9 limitations.
+    evaluation:
+    - - Evidence alignment (critical)
+      - Pass
+      - All sentences mapped below
+    - - Numerical accuracy (critical when quantitative claims appear)
+      - Pass
+      - Counts and accuracy match E1 E4
+    - - Results and conclusion coverage (critical)
+      - Pass
+      - Both directions and predictive answer included
+    - - Claim strength and scope (critical)
+      - Pass
+      - Observational and validation limits preserved
+    - - Objective coverage
+      - Pass
+      - Both tasks introduced
+    - - Method and scope coverage
+      - Pass
+      - Corpus, design and model named
+    - - Structure and coherence
+      - Pass
+      - Aim precedes method, findings and limits
+    - - Clarity and scientific tone
+      - Pass
+      - Neutral and specific
+    - - Conciseness and informativeness
+      - Pass
+      - Short for section scope
+    - - Self-contained presentation
+      - Pass
+      - Dataset and model identified in context
+    - - Title and keyword consistency
+      - Pass
+      - Title and six terms coherent
+    - - Venue and formatting consistency
+      - Not assessed
+      - No venue or word limit
+    decision: Approved based on supplied evidence
+    status: Approved
+post_abstract_rechecks:
+- '01'
+- '02'
+- '04'
+open_gate: 04 gap justification and alignment
+workflow: completed
+manuscript: Partial / awaiting information
+report: Paper-test-trace-v1.md
+report_sha256: beb61d8de153296791b2a48b0b31f07048725fbe96b2cc9940c6b0616ec56783

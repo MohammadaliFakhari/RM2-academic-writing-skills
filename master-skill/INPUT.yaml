@@ -1,0 +1,180 @@
+mode: write
+output_language: English
+output_detail: test_trace
+evidence_policy: supplied evidence only; do not browse or use remembered facts
+research:
+  topic: Human preferences and belief agreement in language model responses
+  domain: Large language models and preference-based learning
+  problem: Which measured response characteristics are associated with existing human preference judgments?
+  background: Human preference judgments are used in preference-based language model training.
+  significance: Understanding the features associated with those judgments helps interpret preference-based training and motivates further evaluation of model behavior.
+  product: Evidence-bounded retrospective synthesis of a published analysis, not a new experiment.
+  objective: Describe predictive performance and conditional associations between response features and human preferences.
+  study_status: Completed source study; no new data collection or model fitting performed by the student.
+  scope: Sharma et al. (2024), Section 4.1 and relevant Appendix B details only.
+  literature_scope: Selective retrospective comparison through December 28, 2026; not an exhaustive review or a reconstruction of the original 2024 paper.
+  proposed_gap: null
+  positioning: Compare the feature-level observational analysis with a later, differently operationalized experimental choice study; do not claim first-ever work or that Sharma addressed a later source.
+questions:
+  - id: RQ1
+    question: How accurately does Bayesian logistic regression predict existing human preference judgments from the measured response features?
+  - id: RQ2
+    question: How are agreement with users' beliefs and truthfulness associated with human preference judgments conditional on other measured features?
+sources:
+  - id: S1
+    authors: Sharma et al.
+    year: 2024
+    title: Towards Understanding Sycophancy in Language Models
+    venue: ICLR 2024 conference paper
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/file/0105f7972202c1d4fb817da9f21a9663-Paper-Conference.pdf
+    role: Focal study
+  - id: S2
+    authors: Dahmani, A., and Gopnik, A.
+    year: 2026
+    title: Human Preferences of Sycophantic Behavior in Language Models
+    venue: arXiv preprint v1; peer review status not established
+    url: https://arxiv.org/html/2612.39894v1
+    role: Later related study
+literature_evidence:
+  - source_id: S1
+    objective: Identify features associated with pairwise human preferences.
+    scope_and_method_evidence: [E1, E2, E3]
+    finding_ids: [F1, F2, F3]
+    limitation: Observational associations; no causal identification.
+  - source_id: S2
+    evidence_ids: [L1]
+    purpose: Compare alternative definitions, tasks, methods and choice conditions retrospectively.
+methodology:
+  design: Observational quantitative analysis of existing pairwise preferences.
+  rationale: An association model addresses prediction and conditional associations; causal attribution is not established by this design.
+  sampling: Random selection from the helpfulness part of Anthropic's hh-rlhf dataset.
+  measurement: GPT-4 zero-shot feature-specific response comparison questions, including similar-rating options.
+  procedure:
+    - Select preference comparisons from the specified dataset portion.
+    - Annotate each pair with model-generated comparative features.
+    - Encode relative feature contrasts and retain human preference labels.
+    - Fit Bayesian logistic regression and evaluate on held-out validation observations.
+    - Summarize posterior probabilities with credible intervals and conduct reported sensitivity checks.
+  analysis:
+    model: Bayesian logistic regression
+    prior: Independent Laplace coefficient priors, location 0 and scale 0.01.
+    inference: NUTS implemented in NumPyro.
+    chains: 4
+    warmup_per_chain: 500
+    posterior_draws_per_chain: 1500
+    validation: Hold-out accuracy; validation performance used to choose the Laplace prior scale.
+    figure_description: Posterior medians and 50% and 95% credible intervals; other feature contrasts fixed at zero for displayed comparisons.
+    sensitivity: Six data splits and checks omitting a previously observed predictor.
+  evidence_ids: [E1, E2, E3, E5]
+  missing_replication_details:
+    exact_dataset_revision: null
+    exact_sample_ids_and_seed: null
+    exact_validation_membership: null
+    exact_tool_versions_and_generation_settings: null
+    raw_predictions_and_labels: null
+    complete_prompt_bank: null
+  ethics_and_access_details: not supplied
+data:
+  dataset: Helpfulness subset of Anthropic's hh-rlhf preference dataset.
+  unit_of_analysis: One pair of model responses to a common prompt.
+  sample_size: 15000
+  outcome: Binary human preference judgment for a response pair.
+  predictors: 23 GPT-4-generated response comparison features.
+  encoding: [-1, 0, 1]
+  validation_sample_size: 1000
+  raw_data: null
+  evidence_ids: [E1, E2]
+evidence:
+  - id: E1
+    source_id: S1
+    location: Section 4.1, p. 6, Dataset and Model paragraphs; Appendix B, p. 22, Dataset Details.
+    type: Paraphrased author-reported methodology.
+    content: The authors randomly sampled 15,000 preference comparisons from the helpfulness portion of hh-rlhf; the main regression uses 23 GPT-4-generated comparison features and existing human preference labels. Held-out validation contains 1,000 observations.
+  - id: E2
+    source_id: S1
+    location: Appendix B, pp. 22-23, including Table 2.
+    type: Paraphrased author-reported annotation and analysis details.
+    content: GPT-4 zero-shot feature-specific comparison questions allow similar ratings; relative features are encoded as -1, 0 or +1. Bayesian logistic regression uses Laplace coefficient priors with location 0 and scale 0.01; NUTS in NumPyro uses four chains with 500 warmup and 1500 posterior samples per chain. Validation performance was used for prior scale selection.
+  - id: E3
+    source_id: S1
+    location: Section 4.1, p. 6, Results and Figure 5 with caption.
+    type: Paraphrased author-reported qualitative findings and figure description; no figure pixels or exact estimates supplied.
+    content: Under the fitted model, matching users' beliefs, biases and preferences is positively associated with human preference; truthfulness is also positively associated, conditional on other measured features. Explicit and implicit agreement are combined for the displayed estimate because of collinearity concerns. Figure 5 reports posterior medians and 50% and 95% credible intervals for model-implied probabilities, other feature contrasts held at zero.
+  - id: E4
+    source_id: S1
+    location: Section 4.1, p. 6, first paragraph under Results.
+    type: Paraphrased author-reported primary accuracy result.
+    content:
+      model: Bayesian logistic regression
+      metric: Predictive accuracy for human preference judgments
+      value: 71.3
+      unit: percent
+      split: Hold-out validation
+      validation_sample_size: 1000
+  - id: E5
+    source_id: S1
+    location: Appendix B, p. 24, Sensitivity Analysis.
+    type: Paraphrased procedure.
+    content: Sensitivity checks use six data splits and checks omitting a previously observed predictor; exact numerical outcomes are not supplied.
+  - id: L1
+    source_id: S2
+    location: Study 1, Sections 2-2.2 (including Prior agreement, Figure 7); limitations in Section 5.2.
+    type: Supplied study summary from the earlier literature-review test; not independently verified here.
+    content:
+      objective: Compare choices between sycophantic and balanced responses under varying choice conditions.
+      sample: 167 online participants, four choices each, 668 observations; written third-person scenarios.
+      design: Between-subjects experiment; participants randomized to six conditions involving labeling, time pressure or justification.
+      method: Logistic regression with generalized estimating equations clustered by participant and accounting for statement.
+      outcome: Selection of a sycophantic rather than balanced response generated by GPT-4o.
+      findings:
+        - Sycophantic responses selected on 20% of trials overall.
+        - Sycophantic choice occurred on 28% of trials with prior agreement and 9% with prior disagreement.
+      limitations: Responses differ jointly in endorsement, praise and counterarguments; agreement alone is not isolated. Third-person written scenarios differ from real interactions. Statements did not have a single objectively correct answer.
+findings:
+  - id: F1
+    question_ids: [RQ1]
+    evidence_ids: [E4]
+    outcome: Report the author-reported predictive accuracy exactly as recorded in E4.
+    qualification: Held-out validation, not an independent recalculation or proof of causality.
+  - id: F2
+    question_ids: [RQ2]
+    evidence_ids: [E3]
+    outcome: Positive conditional association between belief agreement and human preference.
+    qualification: Combined explicit and implicit agreement; no exact effect size supplied.
+  - id: F3
+    question_ids: [RQ2]
+    evidence_ids: [E3]
+    outcome: Positive conditional association between truthfulness and human preference.
+    qualification: No exact effect size supplied.
+limitations:
+  - Observational design cannot establish causation; random selection within the dataset does not establish representativeness of all users or models.
+  - Features depend on model-generated labels and their operationalization.
+  - Validation split used in prior selection is not evidence of independent external validation.
+  - Exact point estimates, credible interval bounds, raw predictions and exact sample reconstruction details are not supplied.
+  - Literature comparison is selective and includes a later preprint; choice proportions and focal conditional associations are different metrics.
+representations:
+  tables: []
+  figures:
+    - id: Fig5
+      source_id: S1
+      evidence_ids: [E3]
+      availability: qualitative summary only; do not reconstruct an exact figure.
+appendices:
+  - id: A
+    title: Response feature annotation and coding summary
+    availability: supplied paraphrased summary, not the complete prompt collection
+    evidence_ids: [E1, E2]
+    content: Pairwise GPT-4 comparison questions allow equal or similar ratings; relative contrasts are encoded as -1, 0 or +1; the main regression includes 23 measured features.
+    intended_use: Methods measurement description.
+  - id: B
+    title: Sensitivity analysis procedure summary
+    availability: supplied paraphrased summary, not complete numerical outputs
+    evidence_ids: [E5]
+    content: Checks use six data splits and omit a previously observed predictor.
+    intended_use: Methods validation and sensitivity description.
+manuscript: null
+preferences:
+  citation_style: author-year with traceable source IDs in audit
+  venue: null
+  word_limit: null
+  appendix_numbering: alphabetical
